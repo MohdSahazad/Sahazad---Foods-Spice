@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahazad Foods & Spice</title>
+<!--
+
+SAHAZAD FOODS & SPICE - POORA CODE KA MAP - ISKO PADH LO, SAB SAMAJH AA JAYEGA
+
+YE FILE EK HI HAI - ISME 3 HISSE HAIN:
+1. <style> - DIKHAWA / COLOUR / DESIGN - Button laal hoga, card gol hoga, sab yahan se badlega
+2. <body> - PAGE / SCREEN - Home, Masale, Support, Admin - Jo user ko dikhta hai wo yahan hai
+3. <script> - DIMAG / KAAM - Order save hona, Login hona, Photo save hona - Sab kaam yahan hota hai
+
+AGAR TUMKO KUCH BADALNA HAI TO:
+- Naam / Number / Address badalna hai -> <body> wale hisse me dhoondho
+- Colour / Size badalna hai -> <style> wale hisse me dhoondho
+- Price / Password / Kaam badalna hai -> <script> wale hisse me dhoondho
+
+DATA KAHAN SAVE HOTA HAI?
+- Sab kuch mobile ke LocalStorage me save hota hai - Matlab isi mobile / browser me rahega
+- sfs_products = Masale | sfs_samples = Home Sample | sfs_orders = Order | sfs_supports = Support Chat
+- Agar browser ka data clear kar doge to sab delete ho jayega
+
+-->
+<style>
+/* ================= STYLE START - YAHAN SE DESIGN SHURU ================= */
+/* * = Poori website ka basic rule - Har cheez ka size sahi se napega */
+*{box-sizing:border-box} body{margin:0;font-family:Arial;color:#333;background:#FFFBF2}
+/* TOPBAR = Sabse upar laal patti - SAHAZAD FOODS & SPICE likha aata hai - Colour badalna hai to #C62828 badlo */
+.topbar{background:#C62828;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+.topbar b{font-size:19px}
+.topbar span{font-size:12px;font-weight:bold;display:block}
+/* MENU BUTTON = Upar wala Menu wala button - Click karne par neeche menu khulta hai */
+.menuBtn{background:#fff;color:#EF5350;border:0;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:16px}
+/* MENU = Menu dabane par jo list khulti hai - Home, Masale, Support sab isi me hai */
+.menu{display:none;background:#fff;border:2px solid #EF5350;margin:10px;border-radius:15px;padding:10px;max-height:70vh;overflow-y:auto;position:relative;z-index:100}
+.menu button{width:100%;text-align:left;background:#FFF5F5;border:0;padding:12px;margin:6px 0;border-radius:10px;font-weight:bold;color:#EF5350;cursor:pointer;font-size:15px}
+/* PAGE = Har screen ek page hai - Home ek page, Masale dusra page - Ek time par sirf 1 page dikhta hai */
+.page{display:none;padding:20px 15px;max-width:1000px;margin:auto}
+.page.active{display:block}
+/* HERO = Home ke upar wala bada hissa - Prayagraj ka Shudh Masala likha hai */
+.hero{text-align:center;display:flex;flex-direction:column;gap:12px}
+.hero h1{color:#C62828;font-size:30px;margin:5px 0}
+/* BTN-RED / BTN-GREEN = Laal button aur Hara WhatsApp button - Kahi bhi ye class lagi hogi to waisa hi dikhega */
+.btn-red{background:#EF5350;color:#fff;padding:12px 22px;border-radius:30px;text-decoration:none;display:inline-block;font-weight:bold;margin:6px 0}
+.btn-green{background:#43A047;color:#fff;padding:12px 22px;border-radius:30px;text-decoration:none;display:inline-block;font-weight:bold;margin:6px 0}
+/* PRODUCTS / CARD = Masale wale page ke card - Photo, Naam, Price - Iska size yahan se badlega */
+.products{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.card{width:300px;border:2px solid #FFE0B2;background:#fff;border-radius:15px;overflow:hidden;text-align:center;padding-bottom:15px;display:flex;flex-direction:column;gap:6px}
+.card img{width:100%;height:240px;object-fit:cover}
+.card h3{color:#C62828;margin:10px 0 3px}
+.oldPrice{color:#999;text-decoration:line-through;margin-right:8px}
+.newPrice{color:#EF5350;font-weight:bold;font-size:20px}
+/* ADD = Sabse main button - Order Kare, Save, Bhejein - Sab isi colour ke hain - Colour badalna hai to #EF5350 badlo */
+.add{background:#EF5350;color:#fff;border:0;padding:12px 18px;border-radius:25px;font-weight:bold;cursor:pointer;margin:8px 0;width:100%;transition:0.2s}
+.add:active{transform:scale(0.96)}
+/* JADU = Button dabane par colour badalta hai - Orange -> Hara -> Neela - Masti ke liye hai, band karna hai to isko hata do */
+.add.jadu1{background:#FF8A65}
+.add.jadu2{background:#81C784}
+.add.jadu3{background:#64B5F6}
+/* QTYBTN = + / - wala gol button - Quantity badhane / ghatane ke liye */
+.qtyBtn{background:#fff;border:2px solid #EF5350;color:#EF5350;padding:4px 12px;border-radius:50%;font-weight:bold;cursor:pointer;font-size:16px;margin:0 4px}
+.qtyBtn:active{background:#EF5350;color:#fff}
+/* BULKBTN = +10 / +20 / +50 / +100 wala chhota button */
+.bulkBtn{background:#FFF3E0;border:2px solid #FFCC80;color:#E65100;padding:5px 8px;border-radius:15px;font-weight:bold;cursor:pointer;font-size:12px;margin:3px 2px}
+.bulkBtn:active{background:#FFCC80;color:#fff}
+/* BOX = Har jagah jo safed dabba dikhta hai - Login box, Order box - Sab isi se banta hai */
+.box{border:2px solid #FFCC80;border-radius:15px;padding:16px;margin-top:16px;display:flex;flex-direction:column;gap:12px;background:#fff}
+input, textarea, select{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-family:Arial}
+/* FOOTER = Sabse neeche laal hissa - Gmail, Number, Address - Yahan se contact badal sakte ho */
+.footer{background:#C62828;color:#fff;text-align:center;padding:20px;margin-top:20px;display:flex;flex-direction:column;gap:6px}
+.footer a{color:#fff}
+/* LOGINBOX = Login nahi hai to jo dabba dikhta hai - Pehle Login Karo Bhai */
+.loginBox{background:#FFF5F5;border:2px dashed #EF5350;border-radius:15px;padding:16px;text-align:center;margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+/* TICKER = Feedback wala upar-neeche chalne wala hissa */
+.ticker{height:150px;overflow:hidden;border:1px dashed #EF5350;border-radius:10px;padding:10px;background:#FFF5F5}
+.tickerInner{animation:scrollUp 15s linear infinite}
+@keyframes scrollUp{0%{transform:translateY(100%)}100%{transform:translateY(-100%)}}
+/* DELBTN = Delete wala safed button */
+.delBtn{background:#fff;border:2px solid #EF5350;color:#EF5350;padding:8px 10px;border-radius:15px;cursor:pointer;font-weight:bold;margin:6px 0}
+/* ORDERCARD = Order dikhane wala card - My Orders, Track, Admin Status - Sab isi me dikhta hai */
+.orderCard{border:2px solid #FFE0B2;border-radius:15px;padding:14px;margin-bottom:16px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.orderHead{display:flex;justify-content:space-between;gap:8px}
+.orderHead b{color:#EF5350;font-size:15px}
+.orderHead span{font-size:12px;color:#555}
+.itemRow{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:8px 0;border-bottom:1px dashed #eee}
+.totalMid{text-align:center;background:#FFF5F5;border-radius:10px;padding:12px;margin:10px 0;font-weight:bold;color:#EF5350;font-size:16px}
+.statusBox{text-align:center;background:#FFF5F5;border:1px dashed #EF5350;border-radius:10px;padding:10px;font-size:14px}
+/* ADMINBTNWRAP = Admin Panel ke andar ke bade bade button - Status, Masale, Notice, Support, Sample */
+.adminBtnWrap{display:flex;flex-direction:column;gap:14px;margin:14px 0}
+.manageForm input, .manageForm button{margin:10px 0}
+/* UPLOADBOX = Photo upload karne wala dabba - Camera / Gallery */
+.uploadBox{border:2px dashed #EF5350;border-radius:12px;padding:14px;text-align:center;background:#FFF5F5;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.uploadBox input{border:0;padding:8px}
+.linkText{color:#EF5350;font-weight:bold;cursor:pointer;text-decoration:underline}
+.errMsg{color:#EF5350;background:#FFF5F5;border:1px dashed #EF5350;padding:10px;border-radius:10px;font-size:13px;display:none}
+.okMsg{color:green;background:#F1F8E9;border:1px dashed green;padding:10px;border-radius:10px;font-size:13px;display:none}
+.clickPhoto{cursor:pointer;border:2px solid #EF5350}
+/* NOTICEBOX = Peela Notice wala dabba - Home ke sabse top pe dikhta hai */
+.noticeBox{background:#FFF8E1;border:2px dashed #FFB300;border-radius:15px;padding:14px;margin:14px 0;text-align:center;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.noticeBox b{color:#E65100}
+/* OFFERBOX = Hara Offer wala dabba - Masale page pe dikhta hai */
+.offerBox{background:#E8F5E9;border:2px dashed #81C784;border-radius:15px;padding:14px;margin:14px 0;text-align:center;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.offerBox b{color:#2E7D32}
+/* SLIDETEXT = Notice / Offer ka text aagal-bagal chalta hai - Iski wajah se */
+.slideText{display:block;white-space:nowrap;animation:slideSide 6s ease-in-out infinite alternate}
+@keyframes slideSide{0%{transform:translateX(-12%)}100%{transform:translateX(12%)}}
+/* SUPPORT = Customer Support wala hissa - Gmail, Number, WhatsApp, Chat */
+.supportCard{background:#FFF5F5;border:2px dashed #EF5350;border-radius:15px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.supportRow{display:flex;justify-content:space-between;gap:8px;background:#fff;padding:10px;border-radius:10px;font-size:14px}
+/* CHATBOX = Chat wala dabba - Customer ka message Hara, Owner ka message Peela dikhega */
+.chatBox{background:#fff;border:1px solid #eee;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+.chatMe{background:#DCF8C6;padding:8px 10px;border-radius:12px;align-self:flex-end;max-width:85%;font-size:14px}
+.chatOwner{background:#FFF3E0;padding:8px 10px;border-radius:12px;align-self:flex-start;max-width:85%;font-size:14px}
+.chatTime{font-size:11px;color:#777;display:block;margin-top:3px}
+/* SAMPLECARD = Home pe Product Sample wala card - Photo, Naam, Description */
+.sampleCard{width:300px;border:2px solid #FFE0B2;background:#fff;border-radius:15px;overflow:hidden;text-align:center;padding-bottom:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.sampleCard img{width:100%;height:200px;object-fit:cover}
+.sampleCard h3{color:#C62828;margin:8px 0 3px}
+/* CAMBTN = Camera / Gallery wala safed button */
+.camBtn{background:#fff;border:2px solid #EF5350;color:#EF5350;padding:10px;border-radius:12px;font-weight:bold;cursor:pointer;flex:1}
+/* EDITINPUT = Admin me Naam / Price badalne wala box - Prompt nahi, yahi box hai */
+.editInput{padding:10px !important;margin:4px 0 !important}
+</style>
+</head>
+<body>
+
+<!-- ================= TOPBAR - SABSE UPAR LAAL PATTI ================= -->
+<!-- Yahan se Shop ka naam badal sakte ho - SAHAZAD FOODS & SPICE -->
+<!-- topUser = Login ke baad Naam dikhega | topUserId = User ki ID dikhegi -->
+<div class="topbar">
+<div><b>SAHAZAD FOODS & SPICE</b><span id="topUser">Hallo, Mehmaan 👋</span><span id="topUserId" style="font-size:11px;opacity:0.9">ID: ---</span></div>
+<button class="menuBtn" onclick="toggleMenu()">☰ Menu</button>
+</div>
+
+<!-- ================= MENU - MENU BUTTON DABANE PAR YE KHULEGA ================= -->
+<!-- Naya button add karna hai to yahan ek line copy karke naam badal do -->
+<!-- showPage('home') = Kaun sa page khulega, ye batata hai -->
+<div class="menu" id="mainMenu">
+<button onclick="showPage('home')">🏠 Home</button>
+<button onclick="showPage('masale')">🌶️ Mere Masale</button>
+<button onclick="showPage('track')">🚚 Track Order</button>
+<button onclick="showPage('myorders')">🛒 My Orders</button>
+<button onclick="showPage('signup')">👤 Sign Up</button>
+<button onclick="showPage('login')">🔑 Login</button>
+<button onclick="showPage('support')">🎧 Customer Support</button>
+<button onclick="showPage('admin')">🔒 Admin Panel</button>
+<button onclick="logout()">🚪 Log Out</button>
+</div>
+
+<!-- ================= HOME PAGE - SABSE PEHLE YE DIKHEGA ================= -->
+<!-- noticeList = Notice yahan aayega - Admin se badlega -->
+<!-- hero = Bada heading + Promise + Button -->
+<!-- sampleList = Product Sample yahan aayega - Admin > Product Manage Tool se badlega -->
+<!-- fbText / feedbackList = Feedback likhne aur dikhane wala hissa -->
+<div class="page active" id="home">
+<div id="noticeList"></div>
+<div class="hero">
+<h1>Prayagraj ka Shudh Khada Masala</h1>
+<p><h1> <b> Our Promish </b></h1><b>Hay ! Main Sahazad - Hum powder nahi bechte, hum sabut bechte hain.<br>
+Elaichi, Laung, Dalchini, Kali Mirch - Sab aankh ke saamne, koi milawat nahi.<br>Ghar jaisa swad, dukaan jaisa bharosa.</b></p>
+<button class="add" onclick="showPage('masale')">Mere Masale Dekhein</button>
+<!-- WhatsApp Number badalna hai to yahan 916260483922 badlo -->
+<a class="btn-green" href="https://wa.me/916260483922?text=Namaste%20Sahazad%20Foods">WhatsApp pe Order Karein</a>
+<p>✅ 100% Khada &nbsp; ✅ No Milawat &nbsp; ✅ Prayagraj se Direct</p>
+</div>
+<div class="box">
+<h2 style="color:#EF5350;margin:0">🌶️ Product Sample - Kaun Kaun Sa Product Milta Hai</h2>
+<p style="font-size:13px;margin:0">Kisi bhi photo pe click karo - Mere Masale page khul jayega</p>
+<div class="products" id="sampleList"></div>
+<button class="add" onclick="showPage('masale')">Sab Masale Dekhein 👉</button>
+</div>
+<div class="box">
+<h2 style="color:#EF5350;margin:0">💬 Aap Kya Kehna Chahte Ho?</h2>
+<textarea id="fbText" placeholder="Masala kaisa laga?"></textarea>
+<button class="add" onclick="postFeedback()">Bhejein</button>
+</div>
+<div class="box">
+<h3 style="color:#EF5350;margin:0">🗣️ Meny People feedback !</h3>
+<div class="ticker"><div class="tickerInner" id="feedbackList"></div></div>
+</div>
+</div>
+
+<!-- ================= CUSTOMER SUPPORT PAGE - MENU SE KHULEGA ================= -->
+<!-- Gmail / Number / WhatsApp / Office / Address - Yahan se badal sakte ho -->
+<!-- supText = Customer apni problem yahan likhega | mySupportList = Uski chat yahan dikhegi -->
+<div class="page" id="support">
+<div class="box">
+<h2 style="color:#EF5350">🎧 Customer Support</h2>
+<div class="supportCard">
+<div class="supportRow"><b>📧 Gmail</b><a href="mailto:mohdsahazad183@gmail.com" style="color:#EF5350;font-weight:bold">mohdsahazad183@gmail.com</a></div>
+<div class="supportRow"><b>📞 Contact Number</b><a href="tel:6260483922" style="color:#EF5350;font-weight:bold">6260483922</a></div>
+<div class="supportRow"><b>💬 WhatsApp</b><a class="btn-green" style="margin:0;padding:8px 16px" href="https://wa.me/916260483922?text=Namaste%20Sahazad%20Foods%2C%20Mujhe%20Madad%20Chahiye">🟢 WhatsApp pe Baat Karein</a></div>
+<div class="supportRow"><b>🏢 Main Office</b><span>Koraon Prayagraj</span></div>
+<div class="supportRow"><b>📍 Address</b><span>Up Koraon, Prayagraj</span></div>
+</div>
+</div>
+<div class="box">
+<h3 style="color:#EF5350;margin:0">✍️ Apni Problem Likho - Owner Ko Bhejo</h3>
+<p style="font-size:13px">Tumhara 1 hi card banega, usi me saari chat hogi.</p>
+<textarea id="supText" placeholder="Apni problem yahan likho..."></textarea>
+<button class="add" onclick="sendSupport('supText')">📩 Owner Ko Send Karo</button>
+<div id="mySupportList"></div>
+</div>
+</div>
+
+<!-- ================= MASALE PAGE - SAARE MASALE YAHAN DIKHENGE ================= -->
+<!-- productList = Masale ke card yahan banenge - Script wale render() se -->
+<!-- offersList = Offer yahan aayega - Admin se badlega -->
+<!-- Login nahi hoga to login-masale me Login Karo wala dabba dikhega -->
+<div class="page" id="masale">
+<div id="login-masale"></div>
+<div id="content-masale" style="display:none">
+<h2 style="color:#EF5350;text-align:center">Mere Masale</h2>
+<div id="offersList"></div>
+<p style="text-align:center;font-size:13px">Quantity ke liye + / - dabao, ya 10 / 20 / 50 / 100 dabao</p>
+<div class="products" id="productList"></div>
+<div class="box"><b>Cart Total:</b> <span id="cartTotalText">0 Packet - ₹0</span></div>
+</div>
+</div>
+
+<!-- ================= TRACK ORDER PAGE - ORDER KAHAN PAHUCHA, YAHAN DEKHEGA ================= -->
+<!-- trackId = User apni ID yahan likhega | trackList = Uske order yahan dikhenge -->
+<div class="page" id="track">
+<div id="login-track"></div>
+<div id="content-track" style="display:none">
+<div class="box">
+<h2 style="color:#EF5350">🚚 Track Order</h2>
+<p>Order ID = User ID - Top pe dekho</p>
+<input id="trackId" placeholder="Apna ID - SFS12548">
+<button class="add" onclick="trackOrder()">Track Karein</button>
+<div id="trackList"></div>
+<div id="trackBox" style="display:none" class="box"><h3 style="color:#EF5350;margin:0">📦 Live Update</h3><p id="trackResult"></p></div>
+</div>
+</div>
+</div>
+
+<!-- ================= MY ORDERS PAGE - CUSTOMER KE APNE ORDER YAHAN ================= -->
+<!-- orderList = Order ke card yahan banenge | placeOrder() = WhatsApp pe order bhejega -->
+<div class="page" id="myorders">
+<div id="login-myorders"></div>
+<div id="content-myorders" style="display:none">
+<div class="box">
+<h2 style="color:#EF5350">🛒 My Orders</h2>
+<div style="background:#FFF5F5;border:1px dashed #EF5350;padding:12px;border-radius:10px"><b>Order ID (User ID):</b> <span id="myOrderIdDisplay" style="color:#EF5350;font-size:20px">---</span></div>
+<div id="orderList"></div>
+<button class="add" onclick="placeOrder()">Order Confirm - WhatsApp pe Bhejein</button>
+</div>
+</div>
+</div>
+
+<!-- ================= SIGNUP PAGE - NAYA ACCOUNT BANEGA ================= -->
+<!-- uName = Naam | uPhone = Mobile | uPass = Password | doSignup() = Account banayega -->
+<div class="page" id="signup">
+<div class="box">
+<h2 style="color:#EF5350">👤 Sign Up - Naya Account</h2>
+<div id="signupErr" class="errMsg"></div>
+<div id="signupOk" class="okMsg"></div>
+<input id="uName" placeholder="Username - Apna Naam">
+<input id="uPhone" placeholder="Mobile Number - 10 Ank" type="tel">
+<input id="uPass" placeholder="Password Banao - Kam se kam 4 Ank" type="password">
+<button class="add" onclick="doSignup()">Sign Up Karo</button>
+<p style="text-align:center">Pehle se account hai? <span class="linkText" onclick="showPage('login')">Login Karo</span></p>
+</div>
+</div>
+
+<!-- ================= LOGIN PAGE - PURANA ACCOUNT KHULEGA ================= -->
+<!-- lName / lPhone / lPass = Login ke 3 box | doLogin() = Check karke andar bhejega -->
+<div class="page" id="login">
+<div class="box">
+<h2 style="color:#EF5350">🔑 Login</h2>
+<div id="loginErr" class="errMsg"></div>
+<input id="lName" placeholder="Username">
+<input id="lPhone" placeholder="Mobile Number" type="tel">
+<input id="lPass" placeholder="Password" type="password">
+<button class="add" onclick="doLogin()">Login Karo</button>
+<p style="text-align:center"><span class="linkText" onclick="showPage('forgot')">Password Bhul Gaye? Forget Password</span></p>
+<p style="text-align:center">Naya ho? <span class="linkText" onclick="showPage('signup')">Sign Up Karo</span></p>
+</div>
+</div>
+
+<!-- ================= FORGOT PAGE - PASSWORD BHUL GAYE TO YAHAN SE BADLEGA ================= -->
+<!-- fPhone + fUid sahi hoga tabhi password badlega | doForgot() = Password badlega -->
+<div class="page" id="forgot">
+<div class="box">
+<h2 style="color:#EF5350">🔒 Forget Password</h2>
+<div id="forgotErr" class="errMsg"></div>
+<div id="forgotOk" class="okMsg"></div>
+<p style="font-size:13px">Mobile Number + User ID sahi dalo, tabhi password badlega.</p>
+<input id="fPhone" placeholder="Mobile Number" type="tel">
+<input id="fUid" placeholder="User ID - Jaise SFS12548">
+<input id="fNewPass" placeholder="Naya Password" type="password">
+<input id="fNewPass2" placeholder="Naya Password Dobara" type="password">
+<button class="add" onclick="doForgot()">Password Change Karo</button>
+<p style="text-align:center">Yaad aa gaya? <span class="linkText" onclick="showPage('login')">Login Karo</span></p>
+</div>
+</div>
+
+<!-- ================= ADMIN PANEL - SIRF TUMHARE LIYE ================= -->
+<!-- adminPin = Admin Password likhne wala box - Password neeche Script me hai -->
+<!-- adminData = Password sahi hoga tabhi ye khulega -->
+<!-- Andar ke 6 button = 6 alag Admin page kholenge -->
+<div class="page" id="admin">
+<div id="login-admin"></div>
+<div id="content-admin" style="display:none">
+<div class="box">
+<h2 style="color:#EF5350">🔒 Admin Panel</h2>
+<!-- ADMIN PASSWORD KA BOX - Yahan sirf naam dikhta hai, asli password neeche Script me openAdmin() me hai -->
+<input id="adminPin" placeholder="Admin Password" type="password">
+<button class="add" onclick="openAdmin()">Admin Kholo</button>
+<div id="adminData" style="display:none">
+<p id="adminSummary"></p>
+<div class="adminBtnWrap">
+<button class="add" onclick="showPage('admin-status')">📦 Status Update Page Kholo</button>
+<button class="add" onclick="showPage('admin-masale')">🌶️ Masale Manage Karo - Photo / Price</button>
+<button class="add" onclick="showPage('admin-notice')">📢 Notice Manage Karo - Home Page</button>
+<button class="add" onclick="showPage('admin-offers')">🎁 Offers Manage Karo - Masale Page</button>
+<button class="add" onclick="showPage('admin-support')">🎧 Customer Problem Support - Chat Reply</button>
+<button class="add" onclick="showPage('admin-sample')">🖼️ Product Manage Tool - Sample Manage</button>
+</div>
+<div id="adminDetail"></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- ================= ADMIN - STATUS UPDATE - ORDER KI STATUS YAHAN SE BADLEGI ================= -->
+<!-- adminStatusList = Saare order yahan dikhenge, Status wala dropdown yahin hoga -->
+<div class="page" id="admin-status">
+<div class="box">
+<h2 style="color:#EF5350">📦 Admin - Status Update</h2>
+<div id="adminStatusList"></div>
+<button class="add" onclick="showPage('admin')">⬅️ Admin Panel Wapas</button>
+</div>
+</div>
+
+<!-- ================= ADMIN - MASALE MANAGE - MASALA ADD / PRICE / PHOTO ================= -->
+<!-- newPName / newPWt / newPPrice / newPOldPrice / newPDesc = Naya masala likhne wale box -->
+<!-- newPFileCam = Camera se photo | newPFile = Gallery se photo | adminAddProduct() = Masala add karega -->
+<!-- adminProductList = Purane masale yahan dikhenge, wahi se Price / Photo badlega -->
+<div class="page" id="admin-masale">
+<div class="box manageForm">
+<h2 style="color:#EF5350">🌶️ Masale Manage - Admin Only</h2>
+<input id="newPName" placeholder="Masala Naam">
+<input id="newPWt" placeholder="Wajan - Jaise 50g">
+<input id="newPPrice" placeholder="Asli Price - Jaise 50" type="number">
+<input id="newPOldPrice" placeholder="Kata Hua Price - Jaise 60" type="number">
+<input id="newPDesc" placeholder="Description">
+<div class="uploadBox">
+<b>📸 Photo Upload Karo - Camera / Gallery</b><br>
+<div style="display:flex;gap:10px">
+<button class="camBtn" onclick="document.getElementById('newPFileCam').click()">📸 Camera Se Lo</button>
+<button class="camBtn" onclick="document.getElementById('newPFile').click()">🖼️ Gallery Se Lo</button>
+</div>
+<input type="file" id="newPFileCam" accept="image/*" capture="environment" style="display:none" onchange="previewNewPhoto(this)">
+<input type="file" id="newPFile" accept="image/*" style="display:none" onchange="previewNewPhoto(this)">
+<br><img id="newPPreview" style="display:none;width:100px;height:100px;object-fit:cover;border-radius:10px;margin-top:8px">
+</div>
+<button class="add" onclick="adminAddProduct()">+ Naya Masala Add Karo</button>
+<div id="adminProductList" style="margin-top:10px"></div>
+<button class="add" onclick="showPage('admin')">⬅️ Admin Panel Wapas</button>
+</div>
+</div>
+
+<!-- ================= ADMIN - NOTICE MANAGE - HOME WALA NOTICE YAHAN SE ================= -->
+<!-- noticeInput = Naya Notice likho | adminNoticeList = Purane Notice yahan dikhenge -->
+<div class="page" id="admin-notice">
+<div class="box">
+<h2 style="color:#EF5350">📢 Notice Manage - Home Page</h2>
+<input id="noticeInput" placeholder="Naya Notice likho - Jaise Aaj delivery free hai">
+<button class="add" onclick="addNotice()">+ Notice Add Karo</button>
+<div id="adminNoticeList" style="display:flex;flex-direction:column;gap:12px"></div>
+<button class="add" onclick="showPage('admin')">⬅️ Admin Panel Wapas</button>
+</div>
+</div>
+
+<!-- ================= ADMIN - OFFERS MANAGE - MASALE PAGE WALA OFFER YAHAN SE ================= -->
+<!-- offerInput = Naya Offer likho | adminOfferList = Purane Offer yahan dikhenge -->
+<div class="page" id="admin-offers">
+<div class="box">
+<h2 style="color:#EF5350">🎁 Offers Manage - Masale Page</h2>
+<input id="offerInput" placeholder="Naya Offer likho - Jaise 2 Packet pe 1 Free">
+<button class="add" onclick="addOffer()">+ Offer Add Karo</button>
+<div id="adminOfferList" style="display:flex;flex-direction:column;gap:12px"></div>
+<button class="add" onclick="showPage('admin')">⬅️ Admin Panel Wapas</button>
+</div>
+</div>
+
+<!-- ================= ADMIN - CUSTOMER PROBLEM SUPPORT - CHAT REPLY YAHAN SE ================= -->
+<!-- adminSupportList = Har user ka 1 card yahan aayega, usi me chat + Reply box hoga -->
+<div class="page" id="admin-support">
+<div class="box">
+<h2 style="color:#EF5350">🎧 Customer Problem Support - Admin Only</h2>
+<p style="font-size:13px">Har user ka 1 hi card banega, usi me saari chat hogi.</p>
+<div id="adminSupportList" style="display:flex;flex-direction:column;gap:12px"></div>
+<button class="add" onclick="showPage('admin')">⬅️ Admin Panel Wapas</button>
+</div>
+</div>
+
+<!-- ================= ADMIN - PRODUCT MANAGE TOOL - HOME SAMPLE YAHAN SE ================= -->
+<!-- newSName / newSDesc = Sample ka Naam / Description -->
+<!-- newSFileCam / newSFile = Camera / Gallery se Sample photo -->
+<!-- adminSampleList = Purane Sample yahan dikhenge, wahi se Naam / Photo badlega -->
+<div class="page" id="admin-sample">
+<div class="box manageForm">
+<h2 style="color:#EF5350">🖼️ Product Manage Tool - Home Sample</h2>
+<p style="font-size:13px;color:#E65100">⚠️ Pehle wali tooti photo apne aap saaf ho jayegi. Nayi photo Gallery se chuno, wo chhoti hoke save hogi.</p>
+<input id="newSName" placeholder="Sample Naam - Jaise Garam Masala">
+<input id="newSDesc" placeholder="Description - Jaise Elaichi, Laung, Dalchini">
+<div class="uploadBox">
+<b>📸 Sample Photo - Camera / Gallery</b><br>
+<div style="display:flex;gap:10px">
+<button class="camBtn" onclick="document.getElementById('newSFileCam').click()">📸 Camera Se Lo</button>
+<button class="camBtn" onclick="document.getElementById('newSFile').click()">🖼️ Gallery Se Lo</button>
+</div>
+<input type="file" id="newSFileCam" accept="image/*" capture="environment" style="display:none" onchange="previewSamplePhoto(this)">
+<input type="file" id="newSFile" accept="image/*" style="display:none" onchange="previewSamplePhoto(this)">
+<br><img id="newSPreview" style="display:none;width:100px;height:100px;object-fit:cover;border-radius:10px;margin-top:8px">
+</div>
+<button class="add" onclick="adminAddSample()">+ Sample Add Karo</button>
+<button class="delBtn" style="width:100%" onclick="resetSamples()">🔄 Saare Sample Reset Karo - Tooti Photo Saaf Karo</button>
+<div id="adminSampleList" style="display:flex;flex-direction:column;gap:12px;margin-top:10px"></div>
+<button class="add" onclick="showPage('admin')">⬅️ Admin Panel Wapas</button>
+</div>
+</div>
+
+<!-- ================= FOOTER - SABSE NEECHE - SUPPORT BHI YAHIN HAI ================= -->
+<!-- Gmail / Number / WhatsApp / Office / Address - Yahan se bhi badal sakte ho -->
+<!-- supTextFoot = Footer se bhi problem bheji ja sakti hai - Wahi Support me jayegi -->
+<div class="footer">
+<b>Sahazad Foods & Spice - Prayagraj</b>
+<span>📧 Gmail: <a href="mailto:mohdsahazad183@gmail.com">mohdsahazad183@gmail.com</a></span>
+<span>📞 Contact: <a href="tel:6260483922">6260483922</a> | 💬 <a href="https://wa.me/916260483922?text=Namaste%20Sahazad%20Foods">WhatsApp pe Baat Karein 🟢</a></span>
+<span>🏢 Main Office: Koraon Prayagraj | 📍 Address: Up Koraon, Prayagraj</span>
+<span>WhatsApp: 6260483922<br>FSSAI: Applied For</span>
+<div style="background:rgba(255,255,255,0.15);border-radius:12px;padding:12px;margin-top:8px;display:flex;flex-direction:column;gap:8px;text-align:left">
+<b style="text-align:center">🎧 Yahan Se Bhi Problem Bhejo</b>
+<textarea id="supTextFoot" placeholder="Apni problem yahan likho..." style="color:#333"></textarea>
+<button class="add" style="background:#fff;color:#C62828" onclick="sendSupport('supTextFoot')">📩 Owner Ko Send Karo</button>
+<button class="add" style="background:#fff;color:#C62828" onclick="showPage('support')">🎧 Customer Support Page Kholo</button>
+</div>
+</div>
+
+<script>
+/*
+
+SCRIPT - DIMAG WALA HISSA - YAHAN SAB KAAM HOTA HAI
+
+- Neeche har cheez ke upar likha hai ki ye kya karta hai
+- Agar galti se bhi kuch delete kar diya to website ruk jayegi, isliye dhyan se badalna
+
+*/
+
+// DEFAULT MASALE - Pehli baar website khulegi to ye 5 masale dikhenge
+// Baad me Admin se jo badloge wo iski jagah le lega
+let defaultProducts=[
+{name:"Garam Masala Sabut",wt:"50g",price:50,oldPrice:60,img:"garam-masala.jpg",desc:"Elaichi, Laung, Dalchini"},
+{name:"Biryani Masala Sabut",wt:"30g",price:30,oldPrice:40,img:"biryani-masala.jpg",desc:"Chakri Phool, Shah Jeera"},
+{name:"Haldi Gaanth Sabut",wt:"50g",price:20,oldPrice:30,img:"haldi.jpg",desc:"Shudh Haldi"},
+{name:"Lal Mirchi Sabut",wt:"50g",price:20,oldPrice:30,img:"mirchi.jpg",desc:"Teekhi Mirchi"},
+{name:"Dhania Sabut",wt:"50g",price:20,oldPrice:30,img:"dhania.jpg",desc:"Mota Dana Dhania"}
+];
+// PHOTO COMPRESS - Camera ki badi photo ko chhota karta hai, warna Home me tooti dikhegi
+// max=800 = Photo ki sabse badi side 800px hogi | 0.70 = Quality thodi kam hogi taaki jaldi save ho
+function compressImage(file,cb){
+  let reader=new FileReader();
+  reader.onload=function(e){
+    let img=new Image();
+    img.onload=function(){
+      let max=800; let w=img.width; let h=img.height;
+      if(w>max){ h=Math.round(h*max/w); w=max; }
+      if(h>max){ w=Math.round(w*max/h); h=max; }
+      let c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      cb(c.toDataURL('image/jpeg',0.70));
+    };
+    img.onerror=function(){ cb(e.target.result); };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+// SAFE SAVE - LocalStorage full ho jaye to alert dega, website rukegi nahi
+function safeSave(key,val){
+  try{ localStorage.setItem(key,JSON.stringify(val)); return true; }
+  catch(e){ alert("⚠️ Photo bahut badi hai! Chhoti photo chuno ya purana sample delete karo."); return false; }
+}
+// CLEAN IMG - Purani tooti / bahut badi photo ko default photo se badal deta hai
+function cleanImg(src){ if(!src) return "garam-masala.jpg"; if(typeof src==='string' && src.indexOf('data:')===0 && src.length>180000) return "garam-masala.jpg"; return src; }
+// DATA LOAD - Pehle save kiya hua data uthata hai, nahi mila to default dikhata hai
+let products=[];
+try{ products=JSON.parse(localStorage.getItem('sfs_products')||'null')||defaultProducts; }catch(e){ products=defaultProducts; }
+products.forEach(p=>{ p.img=cleanImg(p.img); });
+let cart=JSON.parse(localStorage.getItem('sfs_cart')||'[]'); // Cart = User ne abhi kya chuna hai
+let orders=JSON.parse(localStorage.getItem('sfs_orders')||'[]'); // Orders = Saare order
+let feedbacks=JSON.parse(localStorage.getItem('sfs_feedbacks')||'[]'); // Feedbacks = Logon ke comment
+let users=JSON.parse(localStorage.getItem('sfs_users')||'[]'); // Users = Saare account
+let notices=JSON.parse(localStorage.getItem('sfs_notices')||'["📢 Aaj ka Order - Aaj hi Delivery Hoga! Jaldi Order Karo"]'); // Notices = Home wala Notice
+let offers=JSON.parse(localStorage.getItem('sfs_offers')||'["🎁 Offer - 3 Packet lene par Delivery FREE!"]'); // Offers = Masale page wala Offer
+// DEFAULT SAMPLE - Home pe pehli baar ye 3 Sample dikhenge
+let defaultSamples=[
+{name:"Garam Masala Sabut",desc:"Elaichi, Laung, Dalchini - Ghar jaisa swad",img:"garam-masala.jpg"},
+{name:"Biryani Masala Sabut",desc:"Chakri Phool, Shah Jeera - Khushboo wala",img:"biryani-masala.jpg"},
+{name:"Haldi Gaanth Sabut",desc:"Shudh Haldi - Koi milawat nahi",img:"haldi.jpg"}
+];
+let samples=[];
+try{ samples=JSON.parse(localStorage.getItem('sfs_samples')||'null')||defaultSamples; }catch(e){ samples=defaultSamples; }
+if(!Array.isArray(samples)||!samples.length){ samples=defaultSamples; }
+samples.forEach(s=>{ s.img=cleanImg(s.img); });
+function saveSamples(){ return safeSave('sfs_samples',samples); }
+// RESET SAMPLES - Saare Sample wapas pehle jaisa kar deta hai - Tooti photo saaf karne ke liye
+function resetSamples(){ if(!confirm("Saare sample reset karein? Tooti photo saaf ho jayegi.")) return; samples=JSON.parse(JSON.stringify(defaultSamples)); saveSamples(); renderSamples(); renderAdminSamples(); alert("Reset ho gaya! Ab nayi photo dobara lagao."); }
+// SUPPORT THREADS - 1 User = 1 Chat Card - Har user ke saare message ek hi card me honge
+let supportThreads=[];
+try{
+  let raw=JSON.parse(localStorage.getItem('sfs_supports')||'[]');
+  if(raw.length && raw[0] && raw[0].messages){ supportThreads=raw; }
+  else if(raw.length && raw[0] && raw[0].text){
+    raw.forEach(s=>{
+      let t=supportThreads.find(x=>x.uid==s.uid);
+      if(!t){ t={name:s.name,uid:s.uid,messages:[]}; supportThreads.push(t); }
+      t.messages.push({from:'user',text:s.text,date:s.date});
+      (s.replies||[]).forEach(r=>t.messages.push({from:'owner',text:r.text,date:r.date}));
+    });
+    localStorage.setItem('sfs_supports',JSON.stringify(supportThreads));
+  }
+}catch(e){ supportThreads=[]; }
+function saveSupports(){ localStorage.setItem('sfs_supports',JSON.stringify(supportThreads)); }
+let newPhotoData=""; let newSamplePhoto=""; // Nayi photo chunne par yahan aati hai, Save dabane par pakki hoti hai
+// ISLOGIN = User login hai ya nahi, ye batata hai
+function isLogin(){ return !!localStorage.getItem('sfs_user'); }
+// GETUSERID = User ki ID nikalta hai - Jaise SFS12548 - Order isi se judta hai
+function getUserId(){ return localStorage.getItem('sfs_user_id')||""; }
+// GENUSERID = Naye user ke liye nayi ID banata hai - SFS + 5 ank
+function genUserId(){ return "SFS"+Math.floor(10000+Math.random()*90000); }
+function showErr(id,msg){ let e=document.getElementById(id); if(e){ e.style.display='block'; e.innerText=msg; } }
+function hideErr(id){ let e=document.getElementById(id); if(e) e.style.display='none'; }
+// IMGFALLBACK - Photo na mile to toota icon nahi, default photo dikhayega
+function imgFallback(el){ el.onerror=null; el.src="garam-masala.jpg"; }
+// JADU CLICK - Button dabane par colour badalta hai - Sirf dikhawa hai
+document.addEventListener('click',function(e){
+  if(e.target.classList && e.target.classList.contains('add')){
+    if(e.target.classList.contains('jadu1')){ e.target.classList.remove('jadu1'); e.target.classList.add('jadu2'); }
+    else if(e.target.classList.contains('jadu2')){ e.target.classList.remove('jadu2'); e.target.classList.add('jadu3'); }
+    else if(e.target.classList.contains('jadu3')){ e.target.classList.remove('jadu3'); }
+    else { e.target.classList.add('jadu1'); }
+  }
+});
+// LOGINBOXHTML - Login nahi hai to jo dabba dikhta hai wo banata hai
+function loginBoxHTML(pageName){
+  return `<div class="loginBox"><h3 style="color:#EF5350;margin:0">🔒 Pehle Login Karo Bhai!</h3><p>${pageName} dekhne ke liye login zaroori hai.</p><button class="add" onclick="showPage('login')">Login Karne Ke Liye Yahan Dabao</button><p>Naya ho? <span class="linkText" onclick="showPage('signup')">Sign Up Karo</span></p></div>`;
+}
+// CHECKLOGIN - Har page khulne par check karta hai Login hai ya nahi
+function checkLoginForPage(page){
+  let loginDiv=document.getElementById('login-'+page);
+  let contentDiv=document.getElementById('content-'+page);
+  if(!loginDiv || !contentDiv) return;
+  if(isLogin()){ loginDiv.innerHTML=""; contentDiv.style.display='block'; }
+  else { loginDiv.innerHTML=loginBoxHTML(page); contentDiv.style.display='none'; }
+}
+function loginFromPage(page){ showPage('login'); }
+// TOGGLEMENU - Menu button dabane par menu kholta / band karta hai
+function toggleMenu(){ let m=document.getElementById('mainMenu'); if(m.style.display=='block'){ m.style.display='none'; } else { m.style.display='block'; m.scrollIntoView({behavior:'smooth',block:'nearest'}); } }
+// SHOWPAGE - Sabse main function - Kaun sa page dikhana hai, ye yahi decide karta hai
+// Naya page add karna hai to yahan uska naam add karna padega
+function showPage(id){
+  let ad=document.getElementById('adminData'); if(ad) ad.style.display='none';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  let el=document.getElementById(id); if(el) el.classList.add('active');
+  document.getElementById('mainMenu').style.display='none';
+  ['masale','track','myorders','admin'].forEach(p=>checkLoginForPage(p));
+  if((id=='admin-status'||id=='admin-masale'||id=='admin-notice'||id=='admin-offers'||id=='admin-support'||id=='admin-sample') && !isLogin()){ alert("Pehle Login Karo"); showPage('login'); return; }
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(id=='admin-status') renderAdminStatus();
+  if(id=='admin-masale') renderAdminProducts();
+  if(id=='admin-notice') renderAdminNotices();
+  if(id=='admin-offers') renderAdminOffers();
+  if(id=='admin-support') renderAdminSupport();
+  if(id=='admin-sample') renderAdminSamples();
+  if(id=='support') renderMySupport();
+  if(id=='home') renderNotices();
+  if(id=='masale') renderOffers();
+}
+// RENDER - Poori website ko dobara banata hai - Masale, Order, Notice, Sample, Naam - Sab yahan se taza hota hai
+function render(){
+  let h=""; products.forEach((p,i)=>{
+    let qty=getQty(i);
+    h+=`<div class="card"><img src="${p.img}" onerror="imgFallback(this)"><h3>${p.name}</h3><p>${p.wt} • ${p.desc}</p><span class="oldPrice">₹${p.oldPrice||p.price+10}</span><span class="newPrice">₹${p.price}</span>
+    <div><button class="qtyBtn" onclick="changeQty(${i},-1)">-</button> <b>${qty} Packet</b> <button class="qtyBtn" onclick="changeQty(${i},1)">+</button></div>
+    <div><button class="bulkBtn" onclick="bulkQty(${i},10)">+10</button><button class="bulkBtn" onclick="bulkQty(${i},20)">+20</button><button class="bulkBtn" onclick="bulkQty(${i},50)">+50</button><button class="bulkBtn" onclick="bulkQty(${i},100)">+100</button><br><button class="bulkBtn" onclick="bulkQty(${i},-10)">-10</button><button class="bulkBtn" onclick="bulkQty(${i},-20)">-20</button><button class="bulkBtn" onclick="bulkQty(${i},-50)">-50</button><button class="bulkBtn" onclick="bulkQty(${i},-100)">-100</button></div>
+    <button class="add" onclick="orderNow(${i})">🛒 Order Kare</button></div>`;
+  });
+  document.getElementById('productList').innerHTML=h;
+  let totalQty=cart.reduce((a,b)=>a+b.qty,0);
+  let totalAmt=cart.reduce((a,b)=>a+b.qty*products[b.index].price,0);
+  let ctEl=document.getElementById('cartTotalText'); if(ctEl) ctEl.innerText=totalQty+" Packet - ₹"+totalAmt;
+  renderMyOrders(); renderNotices(); renderOffers(); renderSamples(); renderMySupport();
+  let u=localStorage.getItem('sfs_user'); document.getElementById('topUser').innerText=u?`Namaste, ${u} 👋`:"Namaste, Mehmaan 👋";
+  document.getElementById('topUserId').innerText=getUserId()?`ID: ${getUserId()}`:"ID: ---";
+  let mid=document.getElementById('myOrderIdDisplay'); if(mid) mid.innerText=getUserId()||"---";
+  ['masale','track','myorders','admin'].forEach(p=>checkLoginForPage(p));
+  renderFeedback();
+}
+// RENDERSAMPLES - Home pe Product Sample ke card banata hai - Click karne par Masale page khulega
+function renderSamples(){
+  let el=document.getElementById('sampleList'); if(!el) return;
+  if(!samples.length){ el.innerHTML="<p>Abhi koi sample nahi - Admin > Product Manage Tool se add karo</p>"; return; }
+  el.innerHTML=samples.map(s=>`<div class="sampleCard" onclick="showPage('masale')"><img src="${s.img}" onerror="imgFallback(this)"><h3>${s.name}</h3><p style="font-size:13px;padding:0 10px">${s.desc}</p><b style="color:#EF5350">Mere Masale Dekhein 👉</b></div>`).join('');
+}
+// PREVIEWSAMPLEPHOTO - Sample ki photo chunne par pehle chhota preview dikhata hai
+function previewSamplePhoto(input){
+  if(input.files && input.files[0]){ compressImage(input.files[0],function(d){ newSamplePhoto=d; let img=document.getElementById('newSPreview'); img.src=newSamplePhoto; img.style.display='block'; }); }
+}
+// ADMINADDSAMPLE - Naya Sample add karta hai - Naam + Description + Photo
+function adminAddSample(){
+  let n=document.getElementById('newSName').value.trim(); let d=document.getElementById('newSDesc').value.trim();
+  if(!n){ alert("Sample Naam likho"); return; }
+  samples.push({name:n,desc:d||"",img:newSamplePhoto||"garam-masala.jpg"});
+  if(!saveSamples()){ samples.pop(); return; }
+  newSamplePhoto=""; let pv=document.getElementById('newSPreview'); if(pv) pv.style.display='none';
+  let f1=document.getElementById('newSFile'); if(f1) f1.value=""; let f2=document.getElementById('newSFileCam'); if(f2) f2.value="";
+  document.getElementById('newSName').value=""; document.getElementById('newSDesc').value="";
+  renderSamples(); renderAdminSamples(); alert("✅ Sample Add Ho Gaya! Home me dikhega.");
+}
+// RENDERADMINSAMPLES - Admin me Sample ki list banata hai - Yahan se Naam / Photo / Delete hoga
+function renderAdminSamples(){
+  let el=document.getElementById('adminSampleList'); if(!el) return;
+  if(!samples.length){ el.innerHTML="<p>Koi sample nahi</p>"; return; }
+  el.innerHTML=samples.map((s,i)=>`<div class="orderCard"><div style="display:flex;gap:12px;align-items:center"><img src="${s.img}" onerror="imgFallback(this)" class="clickPhoto" style="width:70px;height:70px;object-fit:cover;border-radius:10px" onclick="document.getElementById('sampleInput-${i}').click()"><input type="file" id="sampleInput-${i}" accept="image/*" style="display:none" onchange="updateSamplePhoto(${i},this)"><input type="file" id="sampleInputCam-${i}" accept="image/*" capture="environment" style="display:none" onchange="updateSamplePhoto(${i},this)"><div><b>${s.name}</b><br><span style="font-size:12px">${s.desc}</span></div></div>
+  <input class="editInput" id="sName-${i}" value="${s.name.replace(/"/g,'')}" placeholder="Naya Naam likho">
+  <input class="editInput" id="sDesc-${i}" value="${s.desc.replace(/"/g,'')}" placeholder="Naya Description likho">
+  <button class="add" onclick="saveSampleEdit(${i})">💾 Save - Naam / Description Update Karo</button>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="camBtn" onclick="document.getElementById('sampleInputCam-${i}').click()">📸 Camera - Photo Badlo</button><button class="camBtn" onclick="document.getElementById('sampleInput-${i}').click()">🖼️ Gallery - Photo Badlo</button></div>
+  <button class="delBtn" style="width:100%" onclick="deleteSample(${i})">Delete</button></div>`).join('');
+}
+// SAVESAMPLEEDIT - Sample ka Naam / Description wahi box se save karta hai - Prompt nahi khulta
+function saveSampleEdit(i){
+  let nn=document.getElementById('sName-'+i).value.trim(); let dd=document.getElementById('sDesc-'+i).value.trim();
+  if(!nn){ alert("Naam khaali nahi ho sakta"); return; }
+  let oldName=samples[i].name; let oldDesc=samples[i].desc;
+  samples[i].name=nn; samples[i].desc=dd;
+  if(!saveSamples()){ samples[i].name=oldName; samples[i].desc=oldDesc; return; }
+  renderSamples(); renderAdminSamples(); alert("✅ Sample Update Ho Gaya! Home me check karo - "+nn);
+}
+// UPDATESAMPLEPHOTO - Sample ki photo badalta hai - Camera / Gallery se
+function updateSamplePhoto(i,input){
+  if(input.files && input.files[0]){ compressImage(input.files[0],function(d){ samples[i].img=d; if(!saveSamples()) return; renderSamples(); renderAdminSamples(); alert("✅ Sample Photo Update Ho Gayi! Home me dikhegi."); }); }
+}
+function updateSample(i){ saveSampleEdit(i); }
+// DELETESAMPLE - Sample delete karta hai
+function deleteSample(i){ if(!confirm("Ye sample delete karein?")) return; samples.splice(i,1); saveSamples(); renderSamples(); renderAdminSamples(); alert("Delete ho gaya"); }
+// SENDSUPPORT - Customer apni problem bhejta hai - 1 User ka 1 hi card banega, usi me chat hogi
+function sendSupport(inputId){
+  if(!isLogin()){ alert("Pehle Login Karo!"); showPage('login'); return; }
+  let el=document.getElementById(inputId); if(!el) return;
+  let t=el.value.trim(); if(!t){ alert("Apni problem likho"); return; }
+  let uid=getUserId(); let uname=localStorage.getItem('sfs_user')||"Mehmaan";
+  let thread=supportThreads.find(x=>x.uid==uid);
+  if(!thread){ thread={name:uname,uid:uid,messages:[]}; supportThreads.push(thread); }
+  thread.name=uname;
+  thread.messages.push({from:'user',text:t,date:new Date().toLocaleDateString('hi-IN')+" "+new Date().toLocaleTimeString('hi-IN')});
+  saveSupports();
+  el.value=""; renderMySupport(); renderAdminSupport(); alert("✅ Problem Owner ko bhej di! Usi card me reply aayega.");
+  showPage('support');
+}
+// CHATHTML - Chat ke message ko Hara / Peela dabbe me banata hai
+function chatHTML(thread){
+  let chat=`<div class="chatBox">`;
+  thread.messages.forEach(m=>{
+    if(m.from=='user') chat+=`<div class="chatMe">${m.text}<span class="chatTime">Tum - ${m.date}</span></div>`;
+    else chat+=`<div class="chatOwner">${m.text}<span class="chatTime">Owner - ${m.date}</span></div>`;
+  });
+  chat+=`</div>`;
+  return chat;
+}
+// RENDERMYSUPPORT - Customer ko uski apni chat dikhata hai
+function renderMySupport(){
+  let el=document.getElementById('mySupportList'); if(!el) return;
+  let thread=supportThreads.find(x=>x.uid==getUserId());
+  if(!thread||!thread.messages.length){ el.innerHTML="<p style='font-size:13px'>Abhi koi problem nahi bheji</p>"; return; }
+  el.innerHTML=`<div class="orderCard"><b>${thread.name} (${thread.uid}) - Tumhari Chat</b>${chatHTML(thread)}</div>`;
+}
+// RENDERADMINSUPPORT - Admin ko saare user ke chat card dikhata hai
+function renderAdminSupport(){
+  let el=document.getElementById('adminSupportList'); if(!el) return;
+  if(!supportThreads.length){ el.innerHTML="Koi problem nahi aayi"; return; }
+  el.innerHTML=supportThreads.map((thread,idx)=>`<div class="orderCard"><b>${thread.name} - ${thread.uid}</b>${chatHTML(thread)}<input id="reply-${idx}" placeholder="Reply likho - Customer ko bhejo"><button class="add" onclick="adminReplySupport(${idx})">↩️ Reply Bhejo</button><button class="delBtn" onclick="deleteSupport(${idx})">Delete Card</button></div>`).join('');
+}
+// ADMINREPLYSUPPORT - Owner customer ko reply bhejta hai - Usi card me jayega
+function adminReplySupport(idx){
+  let el=document.getElementById('reply-'+idx); if(!el) return;
+  let t=el.value.trim(); if(!t){ alert("Reply likho"); return; }
+  supportThreads[idx].messages.push({from:'owner',text:t,date:new Date().toLocaleDateString('hi-IN')+" "+new Date().toLocaleTimeString('hi-IN')});
+  saveSupports();
+  el.value=""; renderAdminSupport(); renderMySupport(); alert("✅ Reply bhej diya! Usi card me dikhega.");
+}
+function deleteSupport(idx){ if(!confirm("Is user ka poora chat card delete karein?")) return; supportThreads.splice(idx,1); saveSupports(); renderAdminSupport(); renderMySupport(); }
+// RENDERMYORDERS - Customer ke apne order dikhata hai
+function renderMyOrders(){
+  let my=orders.filter(o=>o.id==getUserId());
+  if(!my.length){ document.getElementById('orderList').innerHTML="<p>Koi order nahi</p>"; return; }
+  let html="";
+  my.forEach(o=>{
+    html+=`<div class="orderCard"><div class="orderHead"><b>${o.userName||''}</b><span>ID: ${o.id}</span></div><div style="font-size:12px;color:#555">Order Date: ${o.date}</div>`;
+    o.items.forEach(it=>{ html+=`<div class="itemRow"><span>${it.name} x ${it.qty}</span><span>₹${it.price} x ${it.qty} = ₹${it.price*it.qty}</span></div>`; });
+    html+=`<div class="totalMid">Total: ${o.totalQty} Packet - ₹${o.total}</div>`;
+    html+=`<div class="statusBox">Status: <b>${o.status||'Order Mila ✅'}</b></div></div>`;
+  });
+  document.getElementById('orderList').innerHTML=html;
+}
+function getQty(i){ let f=cart.find(c=>c.index==i); return f?f.qty:0; }
+// CHANGEQTY / BULKQTY - + / - aur +10 / +20 se quantity badhata / ghatata hai
+function changeQty(i,delta){ let f=cart.find(c=>c.index==i); if(!f){ if(delta>0) cart.push({index:i,qty:1}); } else { f.qty+=delta; if(f.qty<=0) cart=cart.filter(c=>c.index!=i); } localStorage.setItem('sfs_cart',JSON.stringify(cart)); render(); }
+function bulkQty(i,amt){ let f=cart.find(c=>c.index==i); if(!f){ if(amt>0) cart.push({index:i,qty:amt}); } else { f.qty+=amt; if(f.qty<=0) cart=cart.filter(c=>c.index!=i); } localStorage.setItem('sfs_cart',JSON.stringify(cart)); render(); }
+// RENDERFEEDBACK - Aakhri 5 feedback dikhata hai
+function renderFeedback(){ let last5=feedbacks.slice(-5).reverse(); document.getElementById('feedbackList').innerHTML=last5.length?last5.map(f=>`<div style="margin-bottom:12px"><b>${f.name} (${f.uid}):</b> ${f.text}<br><small>${f.date}</small></div>`).join(''):"Abhi koi comment nahi"; }
+// ORDERNOW - Order Kare dabane par order banata hai - Same din ka order ek hi card me judta hai, dusre din naya card banega
+function orderNow(i){
+  if(!isLogin()){ alert("Pehle Login Karo!"); showPage('login'); return; }
+  if(getQty(i)==0){ cart.push({index:i,qty:1}); }
+  let qty=getQty(i);
+  let uid=getUserId(); let uname=localStorage.getItem('sfs_user')||"";
+  let todayStr=new Date().toDateString();
+  let todayDate=new Date().toLocaleDateString('hi-IN');
+  let existingIdx=orders.findIndex(o=>o.id==uid && o.today==todayStr);
+  if(existingIdx!==-1){
+    let ex=orders[existingIdx];
+    let itemIdx=ex.items.findIndex(it=>it.name==products[i].name);
+    if(itemIdx!==-1){ ex.items[itemIdx].qty+=qty; }
+    else { ex.items.push({name:products[i].name,qty:qty,price:products[i].price}); }
+    ex.totalQty=ex.items.reduce((a,b)=>a+b.qty,0);
+    ex.total=ex.items.reduce((a,b)=>a+b.qty*b.price,0);
+    ex.date=todayDate;
+  } else {
+    orders.push({id:uid,userName:uname,items:[{name:products[i].name,qty:qty,price:products[i].price}],total:qty*products[i].price,totalQty:qty,date:todayDate,today:todayStr,status:"Order Mila ✅"});
+  }
+  localStorage.setItem('sfs_orders',JSON.stringify(orders));
+  cart=cart.filter(c=>c.index!=i); localStorage.setItem('sfs_cart',JSON.stringify(cart));
+  render(); alert(products[i].name+" x "+qty+" - Aaj ke order me add ho gaya! Same date me sab ek hi card me rahega.");
+  showPage('myorders');
+}
+function addCart(i){ orderNow(i); }
+// DOSIGNUP - Naya account banata hai - Naam + Number + Password - Number pehle se hai to rok dega
+function doSignup(){
+  hideErr('signupErr');
+  let n=document.getElementById('uName').value.trim();
+  let p=document.getElementById('uPhone').value.trim();
+  let pw=document.getElementById('uPass').value.trim();
+  if(!n||!p||!pw){ showErr('signupErr',"❌ Teenon bharo"); return; }
+  if(p.length<10){ showErr('signupErr',"❌ Number 10 ank ka hona chahiye"); return; }
+  if(pw.length<4){ showErr('signupErr',"❌ Password kam se kam 4 ank ka rakho"); return; }
+  let exists=users.find(u=>u.phone==p);
+  if(exists){ showErr('signupErr',"⚠️ Ye number pehle se Signed In hai - Login karo"); setTimeout(()=>showPage('login'),1500); return; }
+  let uid=genUserId();
+  users.push({name:n,phone:p,pass:pw,uid:uid});
+  localStorage.setItem('sfs_users',JSON.stringify(users));
+  localStorage.setItem('sfs_user_id',uid); localStorage.setItem('sfs_user',n); localStorage.setItem('sfs_phone',p);
+  render(); alert("Welcome "+n+" - ID: "+uid); showPage('home');
+}
+function signup(){ doSignup(); }
+// DOLOGIN - Naam + Number + Password teeno sahi honge tabhi andar jayega
+function doLogin(){
+  hideErr('loginErr');
+  let n=document.getElementById('lName').value.trim();
+  let p=document.getElementById('lPhone').value.trim();
+  let pw=document.getElementById('lPass').value.trim();
+  if(!n||!p||!pw){ showErr('loginErr',"❌ Teenon bharo"); return; }
+  let found=users.find(u=>u.phone==p && u.pass==pw && u.name.toLowerCase()==n.toLowerCase());
+  if(!found){ showErr('loginErr',"❌ Username ya Password galat hai"); return; }
+  localStorage.setItem('sfs_user_id',found.uid); localStorage.setItem('sfs_user',found.name); localStorage.setItem('sfs_phone',found.phone);
+  render(); alert("Welcome wapas "+found.name); showPage('home');
+}
+function logout(){ localStorage.removeItem('sfs_user'); localStorage.removeItem('sfs_phone'); render(); alert("Log Out ho gaya!"); showPage('home'); }
+// DOFORGOT - Password bhul gaye to Number + User ID se naya password banayega
+function doForgot(){
+  hideErr('forgotErr'); let okEl=document.getElementById('forgotOk'); if(okEl) okEl.style.display='none';
+  let p=document.getElementById('fPhone').value.trim();
+  let uid=document.getElementById('fUid').value.trim();
+  let np=document.getElementById('fNewPass').value.trim();
+  let np2=document.getElementById('fNewPass2').value.trim();
+  if(!p||!uid||!np||!np2){ showErr('forgotErr',"❌ Sab bharo"); return; }
+  if(np!==np2){ showErr('forgotErr',"❌ Dono Password same nahi hain"); return; }
+  let idx=users.findIndex(u=>u.phone==p && u.uid.toLowerCase()==uid.toLowerCase());
+  if(idx==-1){ showErr('forgotErr',"❌ Number ya User ID galat hai"); return; }
+  users[idx].pass=np; localStorage.setItem('sfs_users',JSON.stringify(users));
+  if(okEl){ okEl.style.display='block'; okEl.innerText="✅ Password Change Ho Gaya!"; }
+  setTimeout(()=>showPage('login'),1000);
+}
+// RENDERNOTICES - Home ke top pe Notice dikhata hai
+function renderNotices(){
+  let el=document.getElementById('noticeList'); if(!el) return;
+  el.innerHTML=notices.map(n=>`<div class="noticeBox"><b>📢 Notice</b><span class="slideText">${n}</span></div>`).join('');
+}
+// RENDERADMINNOTICES - Admin me Notice ki list - Yahan se Update / Delete hoga
+function renderAdminNotices(){
+  let el=document.getElementById('adminNoticeList'); if(!el) return;
+  el.innerHTML=notices.map((n,i)=>`<div class="noticeBox"><span>${n}</span><div style="display:flex;gap:10px"><button class="add" style="flex:1" onclick="updateNotice(${i})">Update</button><button class="delBtn" style="flex:1" onclick="deleteNotice(${i})">Delete</button></div></div>`).join('');
+}
+function addNotice(){ let v=document.getElementById('noticeInput').value.trim(); if(!v){ alert("Notice likho"); return; } notices.push(v); localStorage.setItem('sfs_notices',JSON.stringify(notices)); document.getElementById('noticeInput').value=""; renderNotices(); renderAdminNotices(); alert("Notice Add Ho Gaya!"); }
+function deleteNotice(i){ if(!confirm("Notice delete karein?")) return; notices.splice(i,1); localStorage.setItem('sfs_notices',JSON.stringify(notices)); renderNotices(); renderAdminNotices(); }
+function updateNotice(i){ let nv=prompt("Naya Notice likho",notices[i]); if(nv===null) return; notices[i]=nv; localStorage.setItem('sfs_notices',JSON.stringify(notices)); renderNotices(); renderAdminNotices(); alert("Notice Update Ho Gaya!"); }
+// RENDEROFFERS - Masale page pe Offer dikhata hai
+function renderOffers(){
+  let el=document.getElementById('offersList'); if(!el) return;
+  el.innerHTML=offers.map(o=>`<div class="offerBox"><b>🎁 Offers</b><span class="slideText">${o}</span></div>`).join('');
+}
+// RENDERADMINOFFERS - Admin me Offer ki list - Yahan se Update / Delete hoga
+function renderAdminOffers(){
+  let el=document.getElementById('adminOfferList'); if(!el) return;
+  el.innerHTML=offers.map((o,i)=>`<div class="offerBox"><span>${o}</span><div style="display:flex;gap:10px"><button class="add" style="flex:1" onclick="updateOffer(${i})">Update</button><button class="delBtn" style="flex:1" onclick="deleteOffer(${i})">Delete</button></div></div>`).join('');
+}
+function addOffer(){ let v=document.getElementById('offerInput').value.trim(); if(!v){ alert("Offer likho"); return; } offers.push(v); localStorage.setItem('sfs_offers',JSON.stringify(offers)); document.getElementById('offerInput').value=""; renderOffers(); renderAdminOffers(); alert("Offer Add Ho Gaya!"); }
+function deleteOffer(i){ if(!confirm("Offer delete karein?")) return; offers.splice(i,1); localStorage.setItem('sfs_offers',JSON.stringify(offers)); renderOffers(); renderAdminOffers(); }
+function updateOffer(i){ let nv=prompt("Naya Offer likho",offers[i]); if(nv===null) return; offers[i]=nv; localStorage.setItem('sfs_offers',JSON.stringify(offers)); renderOffers(); renderAdminOffers(); alert("Offer Update Ho Gaya!"); }
+// PLACEORDER - Order Confirm dabane par WhatsApp pe order bhejega - Number neeche hai, badalna hai to yahan badlo
+function placeOrder(){
+  if(!isLogin()){ alert("Pehle Login Karo!"); showPage('login'); return; }
+  if(!orders.filter(o=>o.id==getUserId()).length){ alert("Pehle koi masala Order Kare dabao"); return; }
+  let uid=getUserId();
+  let my=orders.filter(o=>o.id==getUserId());
+  let last=my[my.length-1];
+  alert("✅ Order Confirm Ho Gaya! Order ID: "+uid);
+  showPage('myorders');
+  let msg=`Namaste Sahazad Foods, Mera Order hai - Order ID ${uid} - ${last.items.map(i=>i.name+" x "+i.qty).join(", ")} - Total Rs ${last.total}`;
+  window.open("https://wa.me/916260483922?text="+encodeURIComponent(msg),"_blank");
+}
+// TRACKORDER - User apni ID likh ke order ka status dekhega
+function trackOrder(){
+  let id=document.getElementById('trackId').value.trim();
+  if(!id){alert("ID likho"); return;}
+  let list=orders.filter(o=>o.id.toLowerCase()==id.toLowerCase());
+  if(!list.length){ document.getElementById('trackList').innerHTML="Koi order nahi mila"; document.getElementById('trackBox').style.display='none'; return; }
+  let html="";
+  list.forEach(o=>{
+    html+=`<div class="orderCard"><div class="orderHead"><b>${o.userName||''}</b><span>ID: ${o.id}</span></div><div style="font-size:12px;color:#555">Order Date: ${o.date}</div>`;
+    o.items.forEach(it=>{ html+=`<div class="itemRow"><span>${it.name} x ${it.qty}</span><span>₹${it.price} x ${it.qty} = ₹${it.price*it.qty}</span></div>`; });
+    html+=`<div class="totalMid">Total: ${o.totalQty} Packet - ₹${o.total}</div>`;
+    html+=`<div class="statusBox">Status: <b>${o.status}</b></div></div>`;
+  });
+  document.getElementById('trackList').innerHTML=html;
+  let last=list[list.length-1];
+  document.getElementById('trackBox').style.display='block';
+  document.getElementById('trackResult').innerText=`${last.id} - ${last.status} - Total ${last.totalQty} Packet - ₹${last.total}`;
+}
+// OPENADMIN - ADMIN PASSWORD CHECK KARTA HAI
+// ★★★ PASSWORD BADALNA HAI TO SIRF YAHAN BADLO - Neeche "SFS6260" likha hai, usko badal do ★★★
+// Box me jo likhoge wo isi se milega, sahi hoga tabhi Admin khulega
+function openAdmin(){
+  if(!isLogin()){ alert("Pehle Login Karo!"); return; }
+  let pin=document.getElementById('adminPin').value;
+  if(pin!="SFS6260"){ alert("Galat Password!"); document.getElementById('adminData').style.display='none'; return; }
+  document.getElementById('adminData').style.display='block';
+  let today=new Date().toDateString(); let todays=orders.filter(o=>o.today==today);
+  let total=todays.reduce((a,b)=>a+b.total,0);
+  document.getElementById('adminSummary').innerHTML=`<b>Aaj ke Orders: ${todays.length} - Total: ₹${total}</b>`;
+  document.getElementById('adminDetail').innerHTML="";
+}
+// RENDERADMINSTATUS - Admin ko saare order dikhata hai, Status wala dropdown yahin hota hai
+function renderAdminStatus(){
+  if(!orders.length){ document.getElementById('adminStatusList').innerHTML="Koi order nahi"; return; }
+  let html="";
+  orders.forEach((o,oi)=>{
+    html+=`<div class="orderCard"><div class="orderHead"><b>${o.userName||''}</b><span>ID: ${o.id}</span></div><div style="font-size:12px;color:#555">Order Date: ${o.date}</div>`;
+    o.items.forEach(it=>{ html+=`<div class="itemRow"><span>${it.name} x ${it.qty}</span><span>₹${it.price} x ${it.qty} = ₹${it.price*it.qty}</span></div>`; });
+    html+=`<div class="totalMid">Total: ${o.totalQty} Packet - ₹${o.total}</div>`;
+    html+=`<div style="display:flex;gap:10px"><select onchange="updateStatus(${oi},this.value)" style="flex:1"><option ${o.status=='Order Mila ✅'?'selected':''}>Order Mila ✅</option><option ${o.status=='Pack Ho Raha Hai 📦'?'selected':''}>Pack Ho Raha Hai 📦</option><option ${o.status=='Nikal Gaya 🛵'?'selected':''}>Nikal Gaya 🛵</option><option ${o.status=='Aaj Delivery Hoga 🏠'?'selected':''}>Aaj Delivery Hoga 🏠</option><option ${o.status=='Delivered ✅'?'selected':''}>Delivered ✅</option></select><button class="delBtn" onclick="deleteOneOrder(${oi})">Delete</button></div></div>`;
+  });
+  document.getElementById('adminStatusList').innerHTML=html;
+}
+// UPDATESTATUS - Order ki status badalta hai - Jaise Pack Ho Raha Hai, Delivered
+function updateStatus(oi,val){ orders[oi].status=val; localStorage.setItem('sfs_orders',JSON.stringify(orders)); alert("Status update: "+val); render(); renderAdminStatus(); }
+function deleteOneOrder(oi){ if(!confirm("Ye order delete karein?")) return; orders.splice(oi,1); localStorage.setItem('sfs_orders',JSON.stringify(orders)); render(); renderAdminStatus(); alert("Delete ho gaya"); }
+function clearToday(){ if(!confirm("Aaj ka hisab clear?")) return; orders=orders.filter(o=>o.today!=new Date().toDateString()); localStorage.setItem('sfs_orders',JSON.stringify(orders)); render(); openAdmin(); }
+// PREVIEWNEWPHOTO - Naya masala add karte time photo ka preview dikhata hai
+function previewNewPhoto(input){
+  if(input.files && input.files[0]){ compressImage(input.files[0],function(d){ newPhotoData=d; let img=document.getElementById('newPPreview'); img.src=newPhotoData; img.style.display='block'; }); }
+}
+// UPDATEPHOTOBYCLICK - Purane masale ki photo badalta hai - Camera / Gallery se
+function updatePhotoByClick(i, input){
+  if(input.files && input.files[0]){ compressImage(input.files[0],function(d){ products[i].img=d; try{ localStorage.setItem('sfs_products',JSON.stringify(products)); }catch(e){ alert("Photo bahut badi hai!"); return; } render(); renderAdminProducts(); alert("Photo Update Ho Gayi!"); }); }
+}
+// RENDERADMINPRODUCTS - Admin me Masale ki list - Yahan se Price / Photo / Delete hoga
+function renderAdminProducts(){
+  let html="";
+  products.forEach((p,i)=>{
+    html+=`<div class="orderCard"><div style="display:flex;gap:12px;align-items:center"><img src="${p.img}" onerror="imgFallback(this)" class="clickPhoto" style="width:70px;height:70px;object-fit:cover;border-radius:10px" onclick="document.getElementById('photoInput-${i}').click()"><input type="file" id="photoInput-${i}" accept="image/*" style="display:none" onchange="updatePhotoByClick(${i},this)"><input type="file" id="photoInputCam-${i}" accept="image/*" capture="environment" style="display:none" onchange="updatePhotoByClick(${i},this)"><div><b>${p.name} - ${p.wt}</b><br><span class="oldPrice">₹${p.oldPrice}</span><b>₹${p.price}</b></div></div>
+    <input class="editInput" id="pPrice-${i}" type="number" value="${p.price}" placeholder="Naya Price">
+    <input class="editInput" id="pOld-${i}" type="number" value="${p.oldPrice}" placeholder="Kata Hua Price">
+    <button class="add" onclick="saveProductPrice(${i})">💾 Save - Price Update Karo</button>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="camBtn" onclick="document.getElementById('photoInputCam-${i}').click()">📸 Camera</button><button class="camBtn" onclick="document.getElementById('photoInput-${i}').click()">🖼️ Gallery</button></div>
+    <button class="delBtn" style="width:100%" onclick="adminDeleteProduct(${i})">Delete</button></div>`;
+  });
+  document.getElementById('adminProductList').innerHTML=html;
+}
+// SAVEPRODUCTPRICE - Masale ka Price wahi box se save karta hai
+function saveProductPrice(i){
+  let np=document.getElementById('pPrice-'+i).value; let no=document.getElementById('pOld-'+i).value;
+  if(!np){ alert("Price likho"); return; }
+  products[i].price=Number(np); products[i].oldPrice=Number(no)||Number(np)+10;
+  localStorage.setItem('sfs_products',JSON.stringify(products)); render(); renderAdminProducts(); alert("✅ Price Update Ho Gaya!");
+}
+// ADMINADDPRODUCT - Naya masala add karta hai
+function adminAddProduct(){
+  let n=document.getElementById('newPName').value; let w=document.getElementById('newPWt').value; let pr=document.getElementById('newPPrice').value; let opr=document.getElementById('newPOldPrice').value; let d=document.getElementById('newPDesc').value;
+  if(!n||!pr){ alert("Naam aur Price to likho"); return; }
+  products.push({name:n,wt:w||"50g",price:Number(pr),oldPrice:Number(opr)||Number(pr)+10,img:newPhotoData||"garam-masala.jpg",desc:d||""});
+  try{ localStorage.setItem('sfs_products',JSON.stringify(products)); }catch(e){ products.pop(); alert("Photo bahut badi hai!"); return; }
+  newPhotoData=""; document.getElementById('newPPreview').style.display='none'; document.getElementById('newPFile').value=""; let fc=document.getElementById('newPFileCam'); if(fc) fc.value="";
+  render(); renderAdminProducts(); alert("Masala Add Ho Gaya!");
+}
+function adminEditProduct(i){ saveProductPrice(i); }
+// ADMINDELETEPRODUCT - Masala delete karta hai
+function adminDeleteProduct(i){ if(!confirm("Ye masala delete karein?")) return; products.splice(i,1); localStorage.setItem('sfs_products',JSON.stringify(products)); render(); renderAdminProducts(); }
+// POSTFEEDBACK - Feedback bhejta hai - Aakhri 20 hi rahenge, purane apne aap hat jayenge
+function postFeedback(){
+  if(!isLogin()){ alert("Pehle Login Karo"); showPage('login'); return; }
+  let t=document.getElementById('fbText').value.trim(); if(!t){ alert("Kuch likho"); return; }
+  feedbacks.push({name:localStorage.getItem('sfs_user')||"Mehmaan",uid:getUserId()||"---",text:t,date:new Date().toLocaleDateString('hi-IN')});
+  if(feedbacks.length>20) feedbacks=feedbacks.slice(-20);
+  localStorage.setItem('sfs_feedbacks',JSON.stringify(feedbacks)); document.getElementById('fbText').value=""; renderFeedback(); alert("Shukriya!");
+}
+// RENDER() - Sabse aakhri me website ko chalata hai - Isko hataya to website khali dikhegi
+render();
+</script>
+</body>
+</html>
